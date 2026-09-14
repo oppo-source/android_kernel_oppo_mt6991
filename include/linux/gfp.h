@@ -147,7 +147,6 @@ static inline enum zone_type __gfp_zone(gfp_t flags)
 	    !static_branch_unlikely(&movablecore_enabled) && !movable_node_is_enabled())
 		return LAST_VIRT_ZONE;
 
-
 	return z;
 }
 

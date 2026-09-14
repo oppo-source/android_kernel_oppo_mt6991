@@ -24,6 +24,11 @@
 #define MMC_CARD_REMOVED	(1<<4)		/* card has been removed */
 #define MMC_STATE_SUSPENDED	(1<<5)		/* card is suspended */
 
+#ifdef CONFIG_MMC_PASSWORDS
+#define MMC_STATE_LOCKED    (1<<12)     /* card is currently locked */
+#define MMC_STATE_ENCRYPT   (1<<13)     /* card is currently encrypt */
+#endif
+
 #define mmc_card_present(c)	((c)->state & MMC_STATE_PRESENT)
 #define mmc_card_readonly(c)	((c)->state & MMC_STATE_READONLY)
 #define mmc_card_blockaddr(c)	((c)->state & MMC_STATE_BLOCKADDR)
@@ -39,6 +44,14 @@
 #define mmc_card_set_suspended(c) ((c)->state |= MMC_STATE_SUSPENDED)
 #define mmc_card_clr_suspended(c) ((c)->state &= ~MMC_STATE_SUSPENDED)
 
+#ifdef CONFIG_MMC_PASSWORDS
+#define mmc_card_locked(c)		((c)->state & MMC_STATE_LOCKED)
+#define mmc_card_encrypt(c)		((c)->state & MMC_STATE_ENCRYPT)
+#define mmc_card_set_locked(c)		((c)->state |= MMC_STATE_LOCKED)
+#define mmc_card_set_encrypted(c)	((c)->state |= MMC_STATE_ENCRYPT)
+#define mmc_card_clr_locked(c)		((c)->state &= ~MMC_STATE_LOCKED)
+#define mmc_card_clr_encrypted(c)	((c)->state &= ~MMC_STATE_ENCRYPT)
+#endif
 /*
  * The world is not perfect and supplies us with broken mmc/sdio devices.
  * For at least some of these bugs we need a work-around.
@@ -86,6 +99,7 @@ struct mmc_fixup {
 #define CID_MANFID_MICRON       0x13
 #define CID_MANFID_SAMSUNG      0x15
 #define CID_MANFID_APACER       0x27
+#define CID_MANFID_SWISSBIT     0x5D
 #define CID_MANFID_KINGSTON     0x70
 #define CID_MANFID_HYNIX	0x90
 #define CID_MANFID_KINGSTON_SD	0x9F
@@ -289,6 +303,11 @@ static inline int mmc_card_broken_cache_flush(const struct mmc_card *c)
 static inline int mmc_card_broken_sd_poweroff_notify(const struct mmc_card *c)
 {
 	return c->quirks & MMC_QUIRK_BROKEN_SD_POWEROFF_NOTIFY;
+}
+
+static inline int mmc_card_no_uhs_ddr50_tuning(const struct mmc_card *c)
+{
+	return c->quirks & MMC_QUIRK_NO_UHS_DDR50_TUNING;
 }
 
 #endif
