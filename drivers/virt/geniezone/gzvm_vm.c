@@ -360,6 +360,7 @@ static void gzvm_destroy_vm(struct gzvm *gzvm)
 	mutex_lock(&gzvm->lock);
 
 	gzvm_vm_irqfd_release(gzvm);
+	gzvm_vm_ioeventfd_release(gzvm);
 	gzvm_destroy_vcpus(gzvm);
 	gzvm_arch_destroy_vm(gzvm->vm_id, gzvm->gzvm_drv->destroy_batch_pages);
 
@@ -385,7 +386,6 @@ static void gzvm_destroy_vm(struct gzvm *gzvm)
 	kfree(gzvm);
 }
 
-#ifdef CONFIG_MTK_GZVM_DEBUG
 static void __gzvm_vm_put(struct kref *kref)
 {
 	struct gzvm *gzvm = container_of(kref, struct gzvm, kref);
@@ -397,17 +397,17 @@ void gzvm_vm_put(struct gzvm *gzvm)
 {
 	kref_put(&gzvm->kref, __gzvm_vm_put);
 }
-#endif
+
+void gzvm_vm_get(struct gzvm *gzvm)
+{
+	kref_get(&gzvm->kref);
+}
 
 static int gzvm_vm_release(struct inode *inode, struct file *filp)
 {
 	struct gzvm *gzvm = filp->private_data;
 
-#ifdef CONFIG_MTK_GZVM_DEBUG
-	kref_put(&gzvm->kref, __gzvm_vm_put);
-#else
-	gzvm_destroy_vm(gzvm);
-#endif
+	gzvm_vm_put(gzvm);
 	return 0;
 }
 

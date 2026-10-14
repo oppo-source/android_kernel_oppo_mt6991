@@ -293,6 +293,7 @@ int gzvm_arch_memregion_purpose(struct gzvm *gzvm,
 int gzvm_arch_set_dtb_config(struct gzvm *gzvm, struct gzvm_dtb_config *args);
 
 int gzvm_init_ioeventfd(struct gzvm *gzvm);
+void gzvm_vm_ioeventfd_release(struct gzvm *gzvm);
 int gzvm_ioeventfd(struct gzvm *gzvm, struct gzvm_ioeventfd *args);
 bool gzvm_ioevent_write(struct gzvm_vcpu *vcpu, __u64 addr, int len,
 			const void *val);
@@ -300,8 +301,7 @@ void eventfd_ctx_do_read(struct eventfd_ctx *ctx, __u64 *cnt);
 struct vm_area_struct *vma_lookup(struct mm_struct *mm, unsigned long addr);
 void add_wait_queue_priority(struct wait_queue_head *wq_head,
 			     struct wait_queue_entry *wq_entry);
-#ifdef CONFIG_MTK_GZVM_DEBUG
 void gzvm_vm_put(struct gzvm *gzvm);
-#endif
+void gzvm_vm_get(struct gzvm *gzvm);
 
 #endif /* __GZVM_DRV_H__ */
